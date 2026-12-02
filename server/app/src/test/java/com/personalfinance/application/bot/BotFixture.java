@@ -3,7 +3,11 @@ package com.personalfinance.application.bot;
 import com.personalfinance.domain.ledger.AccountId;
 import com.personalfinance.domain.ledger.PersonId;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -28,7 +32,37 @@ final class BotFixture {
     /** Los nombres de todo lo que tiene id, para juzgar por nombre como el corpus. */
     static final Map<Object, String> NAMES = new LinkedHashMap<>();
 
+    static final Map<MovementKind, List<AccountId>> CATEGORIES = new EnumMap<>(MovementKind.class);
+
     static final Vocabulary VOCABULARY = vocabulary();
+
+    /** Lo mismo, como lo ve la conversación: con las listas que ofrece y los nombres. */
+    static final BotBook BOOK = book();
+
+    private static BotBook book() {
+        Map<AccountId, String> accounts = new HashMap<>();
+        Map<PersonId, String> people = new HashMap<>();
+        NAMES.forEach((id, name) -> {
+            if (id instanceof AccountId account) {
+                accounts.put(account, name);
+            } else if (id instanceof PersonId person) {
+                people.put(person, name);
+            }
+        });
+        return new BotBook(VOCABULARY, DAVIVIENDA, EFECTIVO,
+                List.of(DAVIVIENDA, EFECTIVO, LULO), List.of(TARJETA_LULO),
+                CATEGORIES.get(MovementKind.EXPENSE), CATEGORIES.get(MovementKind.INCOME),
+                List.of(PEDRO, PEDRO_LUIS, TONO), accounts, people);
+    }
+
+    /** El id de una categoría por su nombre, como la escribe el corpus. */
+    static AccountId category(String name) {
+        return NAMES.entrySet().stream()
+                .filter(entry -> entry.getValue().equals(name) && entry.getKey() instanceof AccountId)
+                .map(entry -> (AccountId) entry.getKey())
+                .findFirst()
+                .orElseThrow();
+    }
 
     private static Vocabulary vocabulary() {
         Vocabulary.Builder book = Vocabulary.builder()
@@ -81,6 +115,7 @@ final class BotFixture {
 
         AccountId id = AccountId.generate();
         NAMES.put(id, name);
+        CATEGORIES.computeIfAbsent(kind, key -> new ArrayList<>()).add(id);
         book.category(kind, id, name);
         for (String word : words) {
             book.word(kind, word, id);

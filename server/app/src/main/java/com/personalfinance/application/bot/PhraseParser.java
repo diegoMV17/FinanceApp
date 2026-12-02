@@ -118,6 +118,8 @@ public final class PhraseParser {
         private final LocalDate today;
         private final StringBuilder text;
         private final Set<Gap> gaps = EnumSet.noneOf(Gap.class);
+        private String categoryWord;
+        private String accountWord;
 
         private Run(Phrase phrase, Vocabulary vocabulary, LocalDate today) {
             this.phrase = phrase;
@@ -271,9 +273,13 @@ public final class PhraseParser {
             if (account == null) {
                 gaps.add(Gap.ACCOUNT);
             }
-            return new Reading.Understood(new Proposal(
+            Proposal proposal = new Proposal(
                     kind, amount, date, account, category, person, destination,
-                    phrase.cleaned(), gaps));
+                    phrase.cleaned(), gaps);
+            return new Reading.Understood(
+                    proposal,
+                    gaps.contains(Gap.CATEGORY) ? categoryWord : null,
+                    gaps.contains(Gap.ACCOUNT) ? accountWord : null);
         }
 
         // ---- cuentas ---------------------------------------------------------
@@ -316,6 +322,9 @@ public final class PhraseParser {
                         : STOPWORDS.contains(word) && !ACCOUNT_HINTS.contains(word);
                 if (isAnAccount || empty || !vocabulary.peopleCalled(word).isEmpty()) {
                     continue;
+                }
+                if (!ACCOUNT_HINTS.contains(word) && !STOPWORDS.contains(word)) {
+                    accountWord = word;
                 }
                 return true;
             }
@@ -444,6 +453,16 @@ public final class PhraseParser {
                 return hits.iterator().next();
             }
             gaps.add(Gap.CATEGORY);
+
+            // Una sola palabra que nadie conoce, donde iba la categoría: es la
+            // que el bot ofrece recordar cuando el dueño elija. Con dos, no se
+            // sabe cuál.
+            List<String> unknown = tokens().stream()
+                    .filter(token -> vocabulary.peopleCalled(token).isEmpty())
+                    .toList();
+            if (hits.isEmpty() && unknown.size() == 1) {
+                categoryWord = unknown.get(0);
+            }
             return null;
         }
 

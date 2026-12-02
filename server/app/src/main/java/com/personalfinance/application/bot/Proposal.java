@@ -66,6 +66,79 @@ public record Proposal(
         return gaps.isEmpty();
     }
 
+    public Proposal withAmount(Money answer) {
+        return new Proposal(kind, answer, date, account, category, person, destination,
+                description, without(Gap.AMOUNT));
+    }
+
+    public Proposal withDate(LocalDate answer) {
+        return new Proposal(kind, amount, answer, account, category, person, destination,
+                description, without(Gap.DATE));
+    }
+
+    public Proposal withAccount(AccountId answer) {
+        return new Proposal(kind, amount, date, answer, category, person, destination,
+                description, without(Gap.ACCOUNT));
+    }
+
+    /**
+     * La cuenta, otra vez en duda: pasa cuando el tipo cambia a uno que no se
+     * paga con tarjeta y la cuenta era una.
+     */
+    public Proposal withoutAccount() {
+        Set<Gap> next = EnumSet.noneOf(Gap.class);
+        next.addAll(gaps);
+        next.add(Gap.ACCOUNT);
+        return new Proposal(kind, amount, date, null, category, person, destination,
+                description, next);
+    }
+
+    public Proposal withCategory(AccountId answer) {
+        return new Proposal(kind, amount, date, account, answer, person, destination,
+                description, without(Gap.CATEGORY));
+    }
+
+    public Proposal withPerson(PersonRef answer) {
+        return new Proposal(kind, amount, date, account, category, answer, destination,
+                description, without(Gap.PERSON));
+    }
+
+    public Proposal withDestination(AccountId answer) {
+        return new Proposal(kind, amount, date, account, category, person, answer,
+                description, without(Gap.DESTINATION));
+    }
+
+    /**
+     * La respuesta a «¿qué fue?». La persona se conserva entre los cuatro tipos
+     * de préstamo, porque es la misma persona; la categoría y el destino no,
+     * porque una categoría de gasto no sirve para un ingreso ni una cuenta de
+     * plata para pagar una tarjeta. Lo que no se conserva se vuelve a preguntar.
+     */
+    public Proposal withKind(MovementKind answer) {
+        Set<Gap> next = EnumSet.noneOf(Gap.class);
+        next.addAll(without(Gap.KIND));
+        if (answer == kind) {
+            return new Proposal(kind, amount, date, account, category, person, destination,
+                    description, next);
+        }
+
+        boolean keepsThePerson = answer.counterpart() == Gap.PERSON
+                && kind.counterpart() == Gap.PERSON;
+        next.remove(kind.counterpart());
+        if (!keepsThePerson) {
+            next.add(answer.counterpart());
+        }
+        return new Proposal(answer, amount, date, account, null,
+                keepsThePerson ? person : null, null, description, next);
+    }
+
+    private Set<Gap> without(Gap answered) {
+        Set<Gap> rest = EnumSet.noneOf(Gap.class);
+        rest.addAll(gaps);
+        rest.remove(answered);
+        return rest;
+    }
+
     /**
      * Sin la frase, el monto ni las cuentas, a propósito: una propuesta lleva
      * la plata y las palabras del dueño, y un record imprime todo lo que trae.

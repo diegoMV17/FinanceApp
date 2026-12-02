@@ -338,6 +338,44 @@ class PhraseParserTest {
     }
 
     @Nested
+    @DisplayName("lo que se puede recordar")
+    class Learnable {
+
+        private Reading.Understood reading(String phrase) {
+            return (Reading.Understood) BotFixture.read(phrase);
+        }
+
+        @Test
+        @DisplayName("Q18 · una sola palabra desconocida donde iba la categoría")
+        void aSingleUnknownWordWhereTheCategoryWent() {
+            assertThat(reading("gaste 5000 en pan").categoryWord()).isEqualTo("pan");
+            assertThat(reading("me pagaron 20000 de propinas").categoryWord()).isEqualTo("propinas");
+        }
+
+        @Test
+        @DisplayName("Q18 · con dos palabras desconocidas no se sabe cuál recordar")
+        void twoUnknownWordsAreNotLearnable() {
+            assertThat(reading("gaste 5000 en pan tajado").categoryWord()).isNull();
+        }
+
+        @Test
+        @DisplayName("Q18 · con la categoría leída no hay nada que recordar")
+        void nothingToLearnWhenTheCategoryWasRead() {
+            assertThat(reading("gaste 18000 en el almuerzo").categoryWord()).isNull();
+        }
+
+        @Test
+        @DisplayName("Q18 · el «con X» desconocido es el alias que se puede recordar")
+        void theUnknownWithIsTheLearnableAlias() {
+            assertThat(reading("gaste 20000 en almuerzo con nequi").accountWord()).isEqualTo("nequi");
+            assertThat(reading("transferi 50000 de nequi a la cuenta lulo").accountWord())
+                    .isEqualTo("nequi");
+            assertThat(reading("gaste 20000 en almuerzo con tarjeta").accountWord()).isNull();
+            assertThat(reading("gaste 20000 en almuerzo").accountWord()).isNull();
+        }
+    }
+
+    @Nested
     @DisplayName("las categorías")
     class Categories {
 

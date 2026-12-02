@@ -144,3 +144,59 @@ diff <(grep -v '^#' "$example" | grep -v '^$' | sort) \
      <(printf '%s=\n' "${keys[@]}" | sort) > /dev/null \
     || fail ".env.example no lista exactamente las claves del compose, vacías"
 pass ".env.example lista las claves del compose, sin valores"
+
+# --- el bot ------------------------------------------------------------------
+# Sus cuatro valores van en bot.env, opcional y escrito a mano: no en .env, que
+# generate-secrets.sh llena con azar (un token de Telegram no se inventa). Sin
+# bot.env el compose arranca igual y el bot queda apagado. Se prueba sobre una
+# copia del compose, para no leer nunca el deploy/bot.env de verdad.
+bot_keys=(TELEGRAM_BOT_TOKEN TELEGRAM_ALLOWED_CHAT_IDS BOT_DEFAULT_ACCOUNT BOT_CASH_ACCOUNT)
+mkdir "$workdir/copy"
+cp "$compose_file" "$workdir/copy/compose.yaml"
+
+docker compose --env-file "$workdir/test.env" -f "$workdir/copy/compose.yaml" config --format json \
+    > "$workdir/without-bot.json" || fail "sin bot.env el compose no arranca"
+
+for key in "${bot_keys[@]}"; do
+    echo "$key=valor-de-prueba-$key"
+done > "$workdir/copy/bot.env"
+docker compose --env-file "$workdir/test.env" -f "$workdir/copy/compose.yaml" config --format json \
+    > "$workdir/with-bot.json"
+
+PYTHONIOENCODING=utf-8 "$python" - "$workdir/without-bot.json" "$workdir/with-bot.json" \
+    "${bot_keys[@]}" <<'PY'
+import json
+import sys
+
+without = json.load(open(sys.argv[1], encoding="utf-8"))["services"]
+with_bot = json.load(open(sys.argv[2], encoding="utf-8"))["services"]
+keys = sys.argv[3:]
+failures = []
+
+for key in keys:
+    if key in without["api"].get("environment", {}):
+        failures.append(f"sin bot.env la api recibe {key}")
+    if with_bot["api"].get("environment", {}).get(key) != f"valor-de-prueba-{key}":
+        failures.append(f"con bot.env la api no recibe {key}")
+    if key in with_bot["db"].get("environment", {}):
+        failures.append(f"la base recibe {key}: el bot no es asunto suyo")
+
+if failures:
+    print("\n".join(f"FALLA: {f}" for f in failures), file=sys.stderr)
+    sys.exit(1)
+PY
+pass "bot.env es opcional, llega solo a la api y sin él el bot queda apagado"
+
+bot_example=$here/../bot.env.example
+diff <(grep -v '^#' "$bot_example" | grep -v '^$' | sort) \
+     <(printf '%s=\n' "${bot_keys[@]}" | sort) > /dev/null \
+    || fail "bot.env.example no lista exactamente las claves del bot, vacías"
+for key in "${bot_keys[@]}"; do
+    grep -q "^$key=" "$example" && fail "$key está en .env.example: generate-secrets.sh le inventaría un valor"
+done
+pass "bot.env.example lista las claves del bot, vacías, y ninguna está en .env.example"
+
+if git -C "$here" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+    git -C "$here/.." check-ignore -q bot.env || fail "deploy/bot.env no está ignorado por git"
+    pass "deploy/bot.env está ignorado por git"
+fi

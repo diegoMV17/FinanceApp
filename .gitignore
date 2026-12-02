@@ -13,6 +13,8 @@ Historias de usuario propuestas.txt
 
 # Secretos de verdad. example.env (en server/) es la plantilla que sí se versiona.
 .env
+# El token de Telegram y la whitelist del bot (deploy/bot.env.example es la plantilla).
+bot.env
 *.jks
 *.keystore
 key.properties

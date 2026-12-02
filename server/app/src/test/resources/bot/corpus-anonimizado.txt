@@ -1,0 +1,27 @@
+# HU28 — las veinte frases reales del dueño, ANONIMIZADAS.
+# Cambian nombres, montos, comercios y bancos; se conserva lo que hace difícil
+# a cada una: sin tildes, el error de tipeo, el monto al final, nombres en
+# minúscula o pegados, y la misma palabra como gasto y como ingreso.
+# Las frases originales no se guardan en ningún archivo.
+#
+# Formato: frase | clave=valor; clave=valor   (montos en pesos)
+gaste 18000 en el almuerzo | kind=EXPENSE; amount=18000; category=Alimentación; account=Davivienda
+gaste en el D1 12000 | kind=EXPENSE; amount=12000; category=Mercado; account=Davivienda
+le preste 25000 a Pedro | kind=LEND; amount=25000; person=Pedro; account=Davivienda
+Pague 90000 a la tarjeta de LULO | kind=PAY_CARD; amount=90000; account=Davivienda; to=Tarjeta Lulo
+gaste 22000 en frisby | kind=EXPENSE; amount=22000; category=Alimentación; account=Davivienda
+gaste 8000 en una empanada | kind=EXPENSE; amount=8000; category=Alimentación; account=Davivienda
+le pedi prestado 40000 a Toño | kind=BORROW; amount=40000; person=Toño; account=Davivienda
+me pagaron 12000 de desayuos | kind=INCOME; amount=12000; category=Cocina; account=Davivienda
+me pagaron 450000 de indrive | kind=INCOME; amount=450000; category=InDrive; account=Davivienda
+me pagaron 18000 de cabify | kind=INCOME; amount=18000; category=Cabify; account=Davivienda
+gaste 16000 en indrive | kind=EXPENSE; amount=16000; category=Transporte; account=Davivienda
+gaste 85000 en el D1 | kind=EXPENSE; amount=85000; category=Mercado; account=Davivienda
+me pagaron 61000 en efectivo | kind=INCOME; amount=61000; account=Efectivo; ask=category
+pague Spotify con la LULO | kind=EXPENSE; category=Suscripciones; account=Tarjeta Lulo; ask=amount
+pague el celular con la LULO | kind=EXPENSE; category=Celular; account=Tarjeta Lulo; ask=amount
+me toco pagar 35000 de servicios | kind=EXPENSE; amount=35000; category=Servicios; account=Davivienda
+pague el internet de 110000  | kind=EXPENSE; amount=110000; category=Internet; account=Davivienda
+debo 45000 a pedro | kind=BORROW; amount=45000; person=Pedro; account=Davivienda
+le preste 70000 a lucia | kind=LEND; amount=70000; person=Lucia; new=true; account=Davivienda
+le preste 15000 a pedroluis | kind=LEND; amount=15000; person=Pedro Luis; account=Davivienda

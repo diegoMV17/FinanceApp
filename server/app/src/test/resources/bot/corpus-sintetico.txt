@@ -1,0 +1,43 @@
+# HU28 — variantes que el dueño no escribió pero va a escribir. Se miden
+# aparte del corpus real y se escribieron ANTES de correr el prototipo contra
+# ellas: son la parte que no se pudo ajustar mirando las respuestas.
+#
+# Formato: frase | clave=valor; ...   ("unparsed" sola = el bot dice que no entendió)
+# \uXXXX dentro de la frase se convierte en ese carácter.
+gasté 25 mil en almuerzo | kind=EXPENSE; amount=25000; category=Alimentación; account=Davivienda
+gaste 25k en el almuerzo | kind=EXPENSE; amount=25000; category=Alimentación; account=Davivienda
+gasté $25.000 en almuerzo | kind=EXPENSE; amount=25000; category=Alimentación; account=Davivienda
+GASTÉ 20000 EN ALMUERZO | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda
+gaste 20 lucas en almuerzo | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda
+gaste 1,5 millones en el d1 | kind=EXPENSE; amount=1500000; category=Mercado; account=Davivienda
+gaste 20,000 en almuerzo | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda
+ayer gasté 30.000 en el d1 | kind=EXPENSE; amount=30000; category=Mercado; account=Davivienda; days=1
+antier me pagaron 50000 de indrive | kind=INCOME; amount=50000; category=InDrive; account=Davivienda; days=2
+gaste 20000 en almuersos | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda
+gaste 15000 en cabifi | kind=EXPENSE; amount=15000; category=Transporte; account=Davivienda
+gaste 20000 en almuerzo‮ | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda
+gaste 20000 en almuerzo | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda
+le presté 30000 a pedro luis | kind=LEND; amount=30000; person=Pedro Luis; account=Davivienda
+le presté 30000 a pedro ayer | kind=LEND; amount=30000; person=Pedro; account=Davivienda; days=1
+le presté 30000 a pedro para el arriendo | kind=LEND; amount=30000; person=Pedro; account=Davivienda
+le preste 10000 a pedro gomez | kind=LEND; amount=10000; account=Davivienda; ask=person
+le preste 20000 a pedro con efectivo | kind=LEND; amount=20000; person=Pedro; account=Efectivo
+le pagué 50000 a toño | kind=REPAY_DEBT; amount=50000; person=Toño; account=Davivienda
+pagué 50000 a toño | kind=REPAY_DEBT; amount=50000; person=Toño; account=Davivienda
+pedro me pagó 20000 | kind=COLLECT_LOAN; amount=20000; person=Pedro; account=Davivienda
+me devolvió pedro 20000 | kind=COLLECT_LOAN; amount=20000; person=Pedro; account=Davivienda
+gaste 20000 y 5000 en almuerzo | kind=EXPENSE; category=Alimentación; account=Davivienda; ask=amount
+almuerzo 20000 | unparsed
+gaste 20000 en almuerzo en el d1 | kind=EXPENSE; amount=20000; account=Davivienda; ask=category
+gaste 0 en almuerzo | kind=EXPENSE; category=Alimentación; account=Davivienda; ask=amount
+gaste 99999999999999 en almuerzo | kind=EXPENSE; category=Alimentación; account=Davivienda; ask=amount
+gaste 20.5 en almuerzo | kind=EXPENSE; category=Alimentación; account=Davivienda; ask=amount
+le preste plata a pedro | kind=LEND; person=Pedro; account=Davivienda; ask=amount
+gaste 20000 en almuerzo con la tarjeta de lulo | kind=EXPENSE; amount=20000; category=Alimentación; account=Tarjeta Lulo
+gaste 20000 en almuerzo con la cuenta lulo | kind=EXPENSE; amount=20000; category=Alimentación; account=Lulo
+pague el celular con la tarjeta de lulo | kind=EXPENSE; category=Celular; account=Tarjeta Lulo; ask=amount
+pague la tarjeta de lulo 200000 | kind=PAY_CARD; amount=200000; account=Davivienda; to=Tarjeta Lulo
+me pagaron 50000 de indrive en efectivo | kind=INCOME; amount=50000; category=InDrive; account=Efectivo
+gaste 20000 en arriendo | kind=EXPENSE; amount=20000; account=Davivienda; ask=category
+gaste 20000 en almuerzo y me pagaron 5000 | unparsed
+gaste 20000 en almuerzo con efectivo y davivienda | kind=EXPENSE; amount=20000; category=Alimentación; ask=account

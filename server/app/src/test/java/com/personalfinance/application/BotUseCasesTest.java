@@ -378,6 +378,32 @@ class BotUseCasesTest extends PostgresIntegrationTest {
             assertThat(count("transactions")).isEqualTo(10);
         }
 
+        @Test
+        @DisplayName("C11 · dos «Sí» distintos a la vez a alguien sin cuenta de ese lado abren una sola")
+        void twoDifferentYesesForTheSamePerson() throws Exception {
+            // Sin el candado al principio, los dos leen «Pedro no tiene cuenta
+            // por pagar», los dos intentan abrir una llamada «Pedro», y el
+            // segundo choca con el nombre. Con el candado, el segundo espera,
+            // ve la cuenta que abrió el primero y la usa.
+            for (int round = 0; round < 10; round++) {
+                PersonId pedro = person("Pedro " + round);
+                Proposal borrowed = new Proposal(MovementKind.BORROW, ofUnits(30_000), TODAY, bank,
+                        null, new PersonRef.Known(pedro), null, "me prestó", Set.of());
+
+                List<Boolean> applied = runTogether(List.of(
+                        () -> confirmProposal.execute(confirming(borrowed)).wasApplied(),
+                        () -> confirmProposal.execute(confirming(borrowed)).wasApplied()));
+
+                assertThat(applied).as("ronda %d: son dos movimientos, los dos entran", round)
+                        .containsExactly(true, true);
+                assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM accounts WHERE person_id = ? AND type = 'PAYABLE'",
+                        Long.class, pedro.value()))
+                        .as("ronda %d: una sola cuenta por pagar", round)
+                        .isEqualTo(1);
+            }
+        }
+
         private <T> List<T> runTogether(List<Callable<T>> tasks) throws Exception {
             ExecutorService pool = Executors.newFixedThreadPool(tasks.size());
             CountDownLatch gun = new CountDownLatch(1);

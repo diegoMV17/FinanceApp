@@ -178,6 +178,17 @@ finance:
     # ApiTokenProperties, que es quien falla el arranque y con qué mensaje.
     token: ${API_TOKEN}
 
+  # El bot de Telegram. Aquí sí hay un valor por omisión, y es vacío: sin token
+  # el bot no existe, que es como se actualiza el servidor que ya está en uso
+  # sin tener que crear un bot primero. Un token vacío no abre nada; con un
+  # token, BotProperties exige la whitelist y las dos cuentas o no arranca.
+  # Los cuatro valores son del dueño y viven en deploy/.env, nunca aquí.
+  bot:
+    token: ${TELEGRAM_BOT_TOKEN:}
+    allowed-chats: ${TELEGRAM_ALLOWED_CHAT_IDS:}
+    default-account: ${BOT_DEFAULT_ACCOUNT:}
+    cash-account: ${BOT_CASH_ACCOUNT:}
+
 logging:
   level:
     org.flywaydb: INFO

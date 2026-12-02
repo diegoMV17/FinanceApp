@@ -9,6 +9,7 @@ import com.personalfinance.application.port.BookLock;
 import com.personalfinance.domain.ledger.Book;
 import com.personalfinance.domain.ledger.DuplicateTransactionException;
 import com.personalfinance.domain.ledger.Transaction;
+import com.personalfinance.domain.ledger.TransactionSource;
 import com.personalfinance.domain.ledger.port.TransactionStore;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -55,13 +56,27 @@ public class RecordMovement {
      */
     @Transactional
     public Outcome<Transaction> execute(MovementCommand command) {
+        return execute(command, TransactionSource.APP);
+    }
+
+    /**
+     * Lo mismo, diciendo quién lo escribió: el bot registra los mismos
+     * movimientos que la app y el libro tiene que poder distinguirlos. El origen
+     * es contenido, así que el reintento del bot no es el de la app.
+     *
+     * <p>{@code @Transactional} también aquí: llamado desde la otra firma no
+     * pasa por el proxy, pero llamado desde fuera sí, y entonces es él quien
+     * abre la transacción.
+     */
+    @Transactional
+    public Outcome<Transaction> execute(MovementCommand command, TransactionSource source) {
         lock.acquire();
         Book book = loader.load();
 
         // Armar el movimiento antes de mirar si ya estaba: es lo que resuelve
         // las cuentas contra el catálogo y aplica las reglas del dominio, y sin
         // eso no hay con qué comparar.
-        Transaction movement = command.toTransaction(book.chart());
+        Transaction movement = command.toTransaction(book.chart()).recordedBy(source);
 
         Optional<Transaction> stored = book.ledger().find(movement.id());
         if (stored.isPresent()) {

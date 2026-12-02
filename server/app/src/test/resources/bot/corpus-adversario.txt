@@ -1,0 +1,32 @@
+# HU28 — frases escritas DESPUÉS de que el prototipo pasara los otros dos
+# corpus, pensadas para romperlo. La primera corrida contra este archivo se hizo
+# sin tocar el parser: es la medición honesta.
+#
+# Formato: frase | clave=valor; ...   ("unparsed" sola = el bot dice que no entendió)
+le di 20000 a pedro | unparsed
+pedro me prestó 30000 | kind=BORROW; amount=30000; person=Pedro; account=Davivienda
+me prestó pedro 50000 | kind=BORROW; amount=50000; person=Pedro; account=Davivienda
+presté 20000 a pedro | kind=LEND; amount=20000; person=Pedro; account=Davivienda
+le pagué a pedro los 20000 que le debía | kind=REPAY_DEBT; amount=20000; person=Pedro; account=Davivienda
+pagué 20000 a pedro por el almuerzo | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda; ask=kind
+me pagaron 20000 de lo que me debía pedro | kind=COLLECT_LOAN; amount=20000; person=Pedro; account=Davivienda
+le debo 20000 a pedro del almuerzo | unparsed
+gaste 20000 en almuerzo con pedro | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda
+gaste 20000 en almuerzo el lunes | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda; ask=date
+# Ajustada después de la primera corrida: pedía preguntar el monto, y el parser lo leyó bien.
+gaste 20000 en almuerzo el 15 | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda; ask=date
+gaste 20 mil 500 en almuerzo | kind=EXPENSE; category=Alimentación; account=Davivienda; ask=amount
+gaste 15000 en taxi y 20000 en almuerzo | kind=EXPENSE; account=Davivienda; ask=amount,category
+gaste 20000 en almuerzo con nequi | kind=EXPENSE; amount=20000; category=Alimentación; ask=account
+me pagaron 30000 de indriver | kind=INCOME; amount=30000; category=InDrive; account=Davivienda
+gaste 5000 en pan | kind=EXPENSE; amount=5000; account=Davivienda; ask=category
+# Las dos siguientes eran «unparsed» en el spike: no había verbo para
+# transferir ni para el cajero. El 8b los agregó, y transferir a una tarjeta es
+# pagarla.
+transferí 100000 de davivienda a lulo | kind=PAY_CARD; amount=100000; account=Davivienda; to=Tarjeta Lulo
+saqué 50000 del cajero | kind=TRANSFER; amount=50000; account=Davivienda; to=Efectivo
+gaste 20000 en almuerzo desde lulo | kind=EXPENSE; amount=20000; category=Alimentación; account=Tarjeta Lulo
+le preste 20000 a pedro y 10000 a toño | kind=LEND; account=Davivienda; ask=amount,person
+gaste 20000 en el almuerzo de pedro | kind=EXPENSE; amount=20000; category=Alimentación; account=Davivienda
+me pagaron 20000 | kind=INCOME; amount=20000; account=Davivienda; ask=category
+gaste veinte mil en almuerzo | kind=EXPENSE; category=Alimentación; account=Davivienda; ask=amount

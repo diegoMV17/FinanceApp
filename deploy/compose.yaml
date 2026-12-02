@@ -79,6 +79,14 @@ services:
       # Dentro del contenedor escucha en todas sus interfaces, que son las de
       # sus redes de Docker. Lo que decide quién llega es la línea de ports.
       SERVER_ADDRESS: 0.0.0.0
+    # El bot de Telegram: su token, la whitelist y las dos cuentas, escritos a
+    # mano en bot.env (ver bot.env.example). Aparte de .env porque
+    # generate-secrets.sh llena .env con azar, y un token de Telegram no se
+    # inventa: lo da BotFather. Opcional: sin bot.env el bot queda apagado y la
+    # API arranca igual. Solo la api lo recibe; la base no tiene nada que ver.
+    env_file:
+      - path: bot.env
+        required: false
     ports:
       - "127.0.0.1:8080:8080"
     # `internal` para llegar a la base; `edge` porque una red interna no puede

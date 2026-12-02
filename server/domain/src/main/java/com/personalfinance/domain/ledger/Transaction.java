@@ -122,6 +122,21 @@ public final class Transaction {
     }
 
     /**
+     * The same new movement, written down by someone else.
+     *
+     * <p>{@link Operations} builds every movement as written from the app; the
+     * bot builds the very same ones and marks them with this. Only for a
+     * movement that is not yet in the book: what happened to it afterwards (a
+     * cancellation, a correction) is the book's, not the caller's.
+     */
+    public Transaction recordedBy(TransactionSource source) {
+        if (cancellation != null || replaces != null) {
+            throw new IllegalStateException("only a new movement changes who wrote it");
+        }
+        return new Transaction(id, date, description, source, entries, null);
+    }
+
+    /**
      * Whether this is the same movement somebody is describing again, used to
      * tell a retried request from a contradiction.
      *
